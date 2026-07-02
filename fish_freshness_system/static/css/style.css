@@ -1500,3 +1500,423 @@ a:hover {
     color: var(--slate-gray);
     margin-top: 1px;
 }
+
+/* ============================================================
+   Live Camera Page
+   ============================================================ */
+.livecam-section {
+    padding: 3rem 0;
+}
+
+.livecam-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--light-border);
+}
+
+/* Video Container */
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #0a0f1a;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cam-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Camera Off State */
+.cam-off-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.5);
+    gap: 0.8rem;
+}
+
+.cam-off-state i {
+    font-size: 3.5rem;
+}
+
+.cam-off-state p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* FPS Badge */
+.fps-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #2ECC71;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: 'Inter', monospace;
+    z-index: 10;
+}
+
+/* Status Badge */
+.status-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #E74C3C;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 10;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #E74C3C;
+    border-radius: 50%;
+    animation: statusPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* Camera Controls */
+.cam-controls {
+    text-align: center;
+}
+
+.btn-cam-control {
+    background: linear-gradient(135deg, var(--ocean-deep), var(--seafoam));
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-normal);
+}
+
+.btn-cam-control:hover:not(:disabled) {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(10, 61, 98, 0.3);
+}
+
+.btn-cam-control:disabled {
+    opacity: 0.5;
+}
+
+.btn-cam-capture {
+    background: linear-gradient(135deg, var(--fresh-green), var(--fresh-green-light));
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-normal);
+}
+
+.btn-cam-capture:hover:not(:disabled) {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+}
+
+.btn-cam-capture:disabled {
+    opacity: 0.5;
+    color: white;
+}
+
+.btn-cam-switch {
+    background: white;
+    color: var(--ocean-deep);
+    border: 2px solid var(--ocean-deep);
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-normal);
+}
+
+.btn-cam-switch:hover {
+    background: var(--ocean-deep);
+    color: white;
+}
+
+/* Capture Flash Effect */
+.capture-flash {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    animation: captureFlash 0.4s ease-out;
+    pointer-events: none;
+    z-index: 20;
+}
+
+@keyframes captureFlash {
+    0% { opacity: 0.9; }
+    100% { opacity: 0; }
+}
+
+/* Results Panel */
+.livecam-results-card,
+.livecam-captures-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.2rem;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--light-border);
+}
+
+.results-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ocean-deep);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--pearl-white-warm);
+}
+
+.results-waiting {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--slate-gray);
+}
+
+.results-waiting i {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+/* Live Model Results */
+.live-model-result {
+    background: var(--pearl-white-warm);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+    margin-bottom: 0.8rem;
+    border-left: 3px solid var(--ocean-deep);
+}
+
+.live-model-resnet {
+    border-left-color: var(--spoiled-red);
+}
+
+.live-model-header {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ocean-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.4rem;
+}
+
+.live-model-resnet .live-model-header {
+    color: var(--spoiled-red);
+}
+
+.live-prediction {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.live-pred-highly-fresh { color: var(--fresh-green); }
+.live-pred-fresh { color: var(--caution-amber); }
+.live-pred-not-fresh { color: var(--spoiled-red); }
+
+.live-confidence {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--ocean-deep);
+    margin-bottom: 0.4rem;
+}
+
+/* Live Bars */
+.live-bars {
+    margin-bottom: 0.4rem;
+}
+
+.live-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 3px;
+}
+
+.live-bar-label {
+    width: 22px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--slate-gray);
+    flex-shrink: 0;
+}
+
+.live-progress {
+    height: 6px;
+    border-radius: 3px;
+    flex: 1;
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.live-progress .progress-bar {
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.live-bar-val {
+    width: 38px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ocean-deep);
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.live-time {
+    font-size: 0.75rem;
+    color: var(--slate-gray);
+    text-align: right;
+}
+
+/* Agreement Badge */
+.live-agreement {
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--pearl-white-warm);
+}
+
+.live-agreement.agree {
+    background: rgba(39, 174, 96, 0.08);
+    color: var(--fresh-green);
+}
+
+.live-agreement.disagree {
+    background: rgba(243, 156, 18, 0.08);
+    color: var(--caution-amber);
+}
+
+/* Live Info */
+.live-info {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--slate-gray);
+}
+
+/* Capture List */
+.captures-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.captures-empty {
+    text-align: center;
+    padding: 1rem;
+}
+
+.capture-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--transition-fast);
+    border-bottom: 1px solid var(--light-border);
+}
+
+.capture-item:last-child {
+    border-bottom: none;
+}
+
+.capture-item:hover {
+    background: rgba(30, 139, 195, 0.05);
+    color: inherit;
+}
+
+.capture-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.capture-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.capture-pred {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.capture-time {
+    font-size: 0.75rem;
+    color: var(--slate-gray);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .livecam-section .col-lg-7,
+    .livecam-section .col-lg-3 {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .livecam-card {
+        padding: 0.8rem;
+    }
+
+    .video-container {
+        aspect-ratio: 4 / 3;
+    }
+
+    .cam-controls .d-flex {
+        flex-direction: column;
+    }
+
+    .cam-controls .btn {
+        width: 100%;
+    }
+
+    .live-confidence {
+        font-size: 1.1rem;
+    }
+}

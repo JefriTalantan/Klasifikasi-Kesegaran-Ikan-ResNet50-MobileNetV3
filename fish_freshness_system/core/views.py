@@ -273,3 +273,124 @@ def about(request):
         'model_performance': settings.MODEL_PERFORMANCE,
     }
     return render(request, 'about.html', context)
+
+
+# ============================================================
+# Live Camera Views
+# ============================================================
+
+def livecam(request):
+    """Halaman live camera — deteksi real-time via browser camera."""
+    return render(request, 'livecam.html')
+
+
+def livecam_start(request):
+    """Start live camera processor (AI threads)."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST only'}, status=405)
+
+    from .live_camera import live_processor
+    live_processor.start()
+    return JsonResponse({'status': 'started'})
+
+
+def livecam_stop(request):
+    """Stop live camera processor."""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST only'}, status=405)
+
+    from .live_camera import live_processor
+    live_processor.stop()
+    return JsonResponse({'status': 'stopped'})
+
+
+def livecam_frame(request):
+    """
+    Terima frame dari browser (Thread 1 role).
+    Browser mengirim frame sebagai JPEG blob via POST.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST only'}, status=405)
+
+    frame_file = request.FILES.get('frame')
+    if not frame_file:
+        return JsonResponse({'error': 'No frame'}, status=400)
+
+    from .live_camera import live_processor
+    frame_bytes = frame_file.read()
+    live_processor.submit_frame(frame_bytes)
+
+    return JsonResponse({'status': 'ok'})
+
+
+def livecam_results(request):
+    """
+    Return latest AI results as JSON.
+    Dipanggil oleh browser via polling AJAX.
+    """
+    from .live_camera import live_processor
+    results = live_processor.get_latest_results()
+
+    if results is None:
+        return JsonResponse({'results': None})
+
+    return JsonResponse({'results': results})
+
+
+def livecam_capture(request):
+    """
+    Capture frame saat ini + hasil AI → simpan ke riwayat.
+    Browser mengirim frame dengan bounding box sebagai JPEG.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST only'}, status=405)
+
+    image_file = request.FILES.get('image')
+    if not image_file:
+        return JsonResponse({'error': 'No image'}, status=400)
+
+    from .live_camera import live_processor
+    results = live_processor.get_latest_results()
+
+    if results is None:
+        return JsonResponse({'error': 'No AI results available'}, status=400)
+
+    if not results.get('is_fish_detected', False):
+        return JsonResponse({'error': 'Tidak ada ikan terdeteksi'}, status=400)
+
+    # Simpan gambar
+    unique_name = f"livecam_{uuid.uuid4().hex}.jpg"
+    upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
+    os.makedirs(upload_dir, exist_ok=True)
+    file_path = os.path.join(upload_dir, unique_name)
+
+    with open(file_path, 'wb+') as dest:
+        for chunk in image_file.chunks():
+            dest.write(chunk)
+
+    # Simpan ke database — langsung saved_to_history=True
+    classification = ClassificationResult.objects.create(
+        image=f'uploads/{unique_name}',
+        mn_prediction=results['mobilenet']['prediction'],
+        mn_confidence=results['mobilenet']['confidence'] / 100.0,
+        mn_conf_hf=results['mobilenet']['conf_hf'] / 100.0,
+        mn_conf_fr=results['mobilenet']['conf_fr'] / 100.0,
+        mn_conf_nf=results['mobilenet']['conf_nf'] / 100.0,
+        mn_inference_ms=results['mobilenet']['inference_ms'],
+        rn_prediction=results['resnet']['prediction'],
+        rn_confidence=results['resnet']['confidence'] / 100.0,
+        rn_conf_hf=results['resnet']['conf_hf'] / 100.0,
+        rn_conf_fr=results['resnet']['conf_fr'] / 100.0,
+        rn_conf_nf=results['resnet']['conf_nf'] / 100.0,
+        rn_inference_ms=results['resnet']['inference_ms'],
+        models_agree=results['models_agree'],
+        saved_to_history=True,
+    )
+
+    return JsonResponse({
+        'success': True,
+        'id': classification.pk,
+        'image_url': classification.image.url,
+        'mn_prediction': results['mobilenet']['prediction'],
+        'rn_prediction': results['resnet']['prediction'],
+    })

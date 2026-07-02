@@ -1,0 +1,678 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Camera{% endblock %}
+
+{% block content %}
+<section class="livecam-section" id="livecam-section">
+    <div class="container">
+        <!-- Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <h1 class="page-title">
+                    <i class="bi bi-camera-video-fill me-2"></i>
+                    Live Camera — Deteksi Real-time
+                </h1>
+                <p class="page-subtitle">Arahkan kamera ke mata ikan untuk deteksi kesegaran secara langsung</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center g-4">
+            <!-- Camera Feed -->
+            <div class="col-lg-7">
+                <div class="livecam-card" id="livecam-card">
+                    <!-- Video Container -->
+                    <div class="video-container" id="video-container">
+                        <video id="cam-video" autoplay playsinline muted></video>
+                        <canvas id="cam-overlay" class="cam-overlay"></canvas>
+
+                        <!-- Camera Off State -->
+                        <div class="cam-off-state" id="cam-off-state">
+                            <i class="bi bi-camera-video-off-fill"></i>
+                            <p>Kamera belum aktif</p>
+                            <button class="btn btn-classify" id="btn-start-cam" onclick="startCamera()">
+                                <i class="bi bi-play-fill me-1"></i> Mulai Kamera
+                            </button>
+                        </div>
+
+                        <!-- FPS Badge -->
+                        <div class="fps-badge d-none" id="fps-badge">
+                            <span id="fps-value">0</span> FPS
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div class="status-badge d-none" id="status-badge">
+                            <span class="status-dot"></span>
+                            <span id="status-text">Live</span>
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="cam-controls mt-3" id="cam-controls">
+                        <div class="d-flex gap-2 flex-wrap justify-content-center">
+                            <button class="btn btn-cam-control" id="btn-toggle-cam" onclick="toggleCamera()" disabled>
+                                <i class="bi bi-camera-video-fill me-1"></i>
+                                <span id="toggle-cam-text">Mulai</span>
+                            </button>
+                            <button class="btn btn-cam-capture" id="btn-capture" onclick="captureAndSave()" disabled>
+                                <i class="bi bi-camera-fill me-1"></i>
+                                Capture & Simpan
+                            </button>
+                            <button class="btn btn-cam-switch d-none" id="btn-switch-cam" onclick="switchCamera()">
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                Ganti Kamera
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="col-lg-3">
+                <div class="livecam-results-card" id="livecam-results">
+                    <h5 class="results-title">
+                        <i class="bi bi-cpu-fill me-2"></i>
+                        Hasil Deteksi
+                    </h5>
+
+                    <!-- Waiting State -->
+                    <div class="results-waiting" id="results-waiting">
+                        <i class="bi bi-hourglass-split"></i>
+                        <p>Menunggu kamera...</p>
+                    </div>
+
+                    <!-- Live Results -->
+                    <div class="results-live d-none" id="results-live">
+                        <!-- MobileNetV3 -->
+                        <div class="live-model-result" id="live-mn-result">
+                            <div class="live-model-header">
+                                <i class="bi bi-phone-fill me-1"></i> MobileNetV3
+                            </div>
+                            <div class="live-prediction" id="live-mn-prediction">—</div>
+                            <div class="live-confidence" id="live-mn-confidence">0%</div>
+                            <div class="live-bars">
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">HF</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-success" id="live-mn-hf" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-mn-hf-val">0%</span>
+                                </div>
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">Fr</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-warning" id="live-mn-fr" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-mn-fr-val">0%</span>
+                                </div>
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">NF</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-danger" id="live-mn-nf" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-mn-nf-val">0%</span>
+                                </div>
+                            </div>
+                            <div class="live-time" id="live-mn-time">0 ms</div>
+                        </div>
+
+                        <!-- ResNet50 -->
+                        <div class="live-model-result live-model-resnet" id="live-rn-result">
+                            <div class="live-model-header">
+                                <i class="bi bi-layers-fill me-1"></i> ResNet50
+                            </div>
+                            <div class="live-prediction" id="live-rn-prediction">—</div>
+                            <div class="live-confidence" id="live-rn-confidence">0%</div>
+                            <div class="live-bars">
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">HF</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-success" id="live-rn-hf" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-rn-hf-val">0%</span>
+                                </div>
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">Fr</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-warning" id="live-rn-fr" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-rn-fr-val">0%</span>
+                                </div>
+                                <div class="live-bar-item">
+                                    <span class="live-bar-label">NF</span>
+                                    <div class="progress live-progress">
+                                        <div class="progress-bar bg-danger" id="live-rn-nf" style="width:0%"></div>
+                                    </div>
+                                    <span class="live-bar-val" id="live-rn-nf-val">0%</span>
+                                </div>
+                            </div>
+                            <div class="live-time" id="live-rn-time">0 ms</div>
+                        </div>
+
+                        <!-- Agreement -->
+                        <div class="live-agreement" id="live-agreement">—</div>
+
+                        <!-- Inference Info -->
+                        <div class="live-info mt-2" id="live-info">
+                            <small>
+                                Total: <span id="live-total-time">0</span> ms |
+                                AI FPS: <span id="live-ai-fps">0</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capture History (recent captures) -->
+                <div class="livecam-captures-card mt-3" id="livecam-captures">
+                    <h5 class="results-title">
+                        <i class="bi bi-images me-2"></i>
+                        Capture Terbaru
+                    </h5>
+                    <div class="captures-list" id="captures-list">
+                        <div class="captures-empty">
+                            <small class="text-muted">Belum ada capture</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ============================================================
+// Live Camera — JavaScript
+// getUserMedia (browser camera) + AJAX frame submission + bounding box
+// ============================================================
+
+const CSRF_TOKEN = '{{ csrf_token }}';
+const FRAME_SEND_INTERVAL = 150; // ms — kirim frame ke server setiap 150ms
+const RESULT_POLL_INTERVAL = 100; // ms — poll hasil setiap 100ms
+
+let videoEl, canvasOverlay, ctxOverlay;
+let cameraStream = null;
+let isCameraActive = false;
+let frameSendTimer = null;
+let resultPollTimer = null;
+let currentFacingMode = 'environment'; // 'environment' = kamera belakang HP
+let latestResults = null;
+let captureCanvas = null;
+let bboxAnimFrame = null;
+
+// Color mapping
+const COLORS = {
+    'Highly Fresh': { r: 39, g: 174, b: 96, hex: '#27AE60' },
+    'Fresh': { r: 243, g: 156, b: 18, hex: '#F39C12' },
+    'Not Fresh': { r: 231, g: 76, b: 60, hex: '#E74C3C' }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    videoEl = document.getElementById('cam-video');
+    canvasOverlay = document.getElementById('cam-overlay');
+    ctxOverlay = canvasOverlay.getContext('2d');
+    captureCanvas = document.createElement('canvas');
+
+    // Check if multiple cameras available (for switch button)
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+        navigator.mediaDevices.enumerateDevices().then(devices => {
+            const videoDevices = devices.filter(d => d.kind === 'videoinput');
+            if (videoDevices.length > 1) {
+                document.getElementById('btn-switch-cam').classList.remove('d-none');
+            }
+        });
+    }
+
+    document.getElementById('btn-toggle-cam').disabled = false;
+});
+
+// ============================================================
+// Camera Control
+// ============================================================
+async function startCamera() {
+    try {
+        const constraints = {
+            video: {
+                facingMode: currentFacingMode,
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 30 }
+            },
+            audio: false
+        };
+
+        cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoEl.srcObject = cameraStream;
+
+        videoEl.addEventListener('loadedmetadata', function() {
+            // Sync canvas size with video
+            canvasOverlay.width = videoEl.videoWidth;
+            canvasOverlay.height = videoEl.videoHeight;
+            captureCanvas.width = videoEl.videoWidth;
+            captureCanvas.height = videoEl.videoHeight;
+        });
+
+        isCameraActive = true;
+
+        // UI updates
+        document.getElementById('cam-off-state').classList.add('d-none');
+        document.getElementById('fps-badge').classList.remove('d-none');
+        document.getElementById('status-badge').classList.remove('d-none');
+        document.getElementById('btn-toggle-cam').innerHTML = '<i class="bi bi-stop-fill me-1"></i> <span>Stop</span>';
+        document.getElementById('btn-capture').disabled = false;
+        document.getElementById('results-waiting').classList.add('d-none');
+        document.getElementById('results-live').classList.remove('d-none');
+
+        // Start server-side processor
+        await fetch('/livecam/start/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN }
+        });
+
+        // Start sending frames to server
+        startFrameSending();
+
+        // Start polling results
+        startResultPolling();
+
+        // Start bounding box rendering loop
+        renderBoundingBoxLoop();
+
+    } catch (err) {
+        console.error('Camera error:', err);
+        alert('Gagal mengakses kamera: ' + err.message +
+              '\n\nPastikan browser memiliki izin kamera.');
+    }
+}
+
+function stopCamera() {
+    isCameraActive = false;
+
+    // Stop frame sending
+    if (frameSendTimer) {
+        clearInterval(frameSendTimer);
+        frameSendTimer = null;
+    }
+
+    // Stop result polling
+    if (resultPollTimer) {
+        clearInterval(resultPollTimer);
+        resultPollTimer = null;
+    }
+
+    // Stop bbox rendering
+    if (bboxAnimFrame) {
+        cancelAnimationFrame(bboxAnimFrame);
+        bboxAnimFrame = null;
+    }
+
+    // Stop camera stream
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    videoEl.srcObject = null;
+    ctxOverlay.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+
+    // Stop server-side processor
+    fetch('/livecam/stop/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN }
+    });
+
+    // UI updates
+    document.getElementById('cam-off-state').classList.remove('d-none');
+    document.getElementById('fps-badge').classList.add('d-none');
+    document.getElementById('status-badge').classList.add('d-none');
+    document.getElementById('btn-toggle-cam').innerHTML = '<i class="bi bi-camera-video-fill me-1"></i> <span>Mulai</span>';
+    document.getElementById('btn-capture').disabled = true;
+    document.getElementById('results-waiting').classList.remove('d-none');
+    document.getElementById('results-live').classList.add('d-none');
+
+    latestResults = null;
+}
+
+function toggleCamera() {
+    if (isCameraActive) {
+        stopCamera();
+    } else {
+        startCamera();
+    }
+}
+
+async function switchCamera() {
+    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+    if (isCameraActive) {
+        stopCamera();
+        setTimeout(() => startCamera(), 300);
+    }
+}
+
+// ============================================================
+// Thread 1 — Frame Sending (Browser → Server)
+// ============================================================
+function startFrameSending() {
+    frameSendTimer = setInterval(() => {
+        if (!isCameraActive || !videoEl.videoWidth) return;
+
+        // Capture frame from video to canvas
+        const ctx = captureCanvas.getContext('2d');
+        captureCanvas.width = videoEl.videoWidth;
+        captureCanvas.height = videoEl.videoHeight;
+        ctx.drawImage(videoEl, 0, 0);
+
+        // Convert to JPEG blob and send to server
+        captureCanvas.toBlob(blob => {
+            if (!blob || !isCameraActive) return;
+
+            const formData = new FormData();
+            formData.append('frame', blob, 'frame.jpg');
+
+            fetch('/livecam/frame/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': CSRF_TOKEN },
+                body: formData
+            }).catch(() => {}); // Silent fail — frame drop is OK
+        }, 'image/jpeg', 0.7);
+    }, FRAME_SEND_INTERVAL);
+}
+
+// ============================================================
+// Result Polling — Get AI results from server
+// ============================================================
+function startResultPolling() {
+    resultPollTimer = setInterval(async () => {
+        if (!isCameraActive) return;
+
+        try {
+            const resp = await fetch('/livecam/results/');
+            if (!resp.ok) return;
+            const data = await resp.json();
+
+            if (data.results) {
+                latestResults = data.results;
+                updateResultsUI(data.results);
+            }
+        } catch (e) {
+            // Silent fail
+        }
+    }, RESULT_POLL_INTERVAL);
+}
+
+// ============================================================
+// Bounding Box Rendering Loop (runs at display refresh rate)
+// ============================================================
+function renderBoundingBoxLoop() {
+    if (!isCameraActive) return;
+
+    // Draw bounding box on overlay canvas
+    if (canvasOverlay.width > 0 && canvasOverlay.height > 0) {
+        ctxOverlay.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+
+        if (latestResults && latestResults.is_fish_detected) {
+            drawBoundingBox(ctxOverlay, canvasOverlay.width, canvasOverlay.height, latestResults);
+        } else if (latestResults && !latestResults.is_fish_detected) {
+            // Tampilkan pesan "Tidak Terdeteksi" di overlay
+            const fontSize = Math.max(16, Math.min(canvasOverlay.width * 0.035, 24));
+            ctxOverlay.font = `bold ${fontSize}px Inter, sans-serif`;
+            const msg = 'Ikan tidak terdeteksi';
+            const tw = ctxOverlay.measureText(msg).width;
+            const cx = (canvasOverlay.width - tw) / 2;
+            const cy = canvasOverlay.height / 2;
+            // Background
+            ctxOverlay.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctxOverlay.fillRect(cx - 12, cy - fontSize - 4, tw + 24, fontSize + 16);
+            // Text
+            ctxOverlay.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctxOverlay.fillText(msg, cx, cy);
+        }
+    }
+
+    // Update FPS badge
+    if (latestResults && latestResults.inference_fps !== undefined) {
+        document.getElementById('fps-value').textContent = latestResults.inference_fps;
+    }
+
+    bboxAnimFrame = requestAnimationFrame(renderBoundingBoxLoop);
+}
+
+function drawBoundingBox(ctx, w, h, results) {
+    // Box: center 70% of frame
+    const mx = w * 0.15;
+    const my = h * 0.10;
+    const x1 = mx, y1 = my;
+    const x2 = w - mx, y2 = h - my;
+    const bw = x2 - x1, bh = y2 - y1;
+
+    // Color based on ResNet50 prediction (primary model)
+    const pred = results.resnet.prediction;
+    const color = COLORS[pred] || COLORS['Not Fresh'];
+    const colorStr = `rgb(${color.r}, ${color.g}, ${color.b})`;
+    const colorAlpha = `rgba(${color.r}, ${color.g}, ${color.b}, 0.15)`;
+
+    // Draw semi-transparent fill
+    ctx.fillStyle = colorAlpha;
+    ctx.fillRect(x1, y1, bw, bh);
+
+    // Draw box border
+    ctx.strokeStyle = colorStr;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    ctx.strokeRect(x1, y1, bw, bh);
+
+    // Corner accents
+    const cornerLen = Math.min(bw, bh) * 0.08;
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = colorStr;
+
+    // Top-left
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 + cornerLen); ctx.lineTo(x1, y1); ctx.lineTo(x1 + cornerLen, y1);
+    ctx.stroke();
+    // Top-right
+    ctx.beginPath();
+    ctx.moveTo(x2 - cornerLen, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + cornerLen);
+    ctx.stroke();
+    // Bottom-left
+    ctx.beginPath();
+    ctx.moveTo(x1, y2 - cornerLen); ctx.lineTo(x1, y2); ctx.lineTo(x1 + cornerLen, y2);
+    ctx.stroke();
+    // Bottom-right
+    ctx.beginPath();
+    ctx.moveTo(x2 - cornerLen, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - cornerLen);
+    ctx.stroke();
+
+    // Labels
+    const fontSize = Math.max(14, Math.min(w * 0.028, 20));
+    ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+
+    const mnPred = results.mobilenet.prediction;
+    const mnConf = results.mobilenet.confidence;
+    const rnPred = results.resnet.prediction;
+    const rnConf = results.resnet.confidence;
+
+    const label1 = `MobileNetV3: ${mnPred} (${mnConf}%)`;
+    const label2 = `ResNet50: ${rnPred} (${rnConf}%)`;
+
+    const padding = 6;
+    const lineHeight = fontSize + padding * 2;
+
+    // MobileNetV3 label
+    const mnColor = COLORS[mnPred] || COLORS['Not Fresh'];
+    const lbl1Width = ctx.measureText(label1).width + padding * 2;
+    ctx.fillStyle = `rgba(${mnColor.r}, ${mnColor.g}, ${mnColor.b}, 0.9)`;
+    ctx.fillRect(x1, y1 - lineHeight * 2 - 4, lbl1Width, lineHeight);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(label1, x1 + padding, y1 - lineHeight - padding - 2);
+
+    // ResNet50 label
+    const rnColor = COLORS[rnPred] || COLORS['Not Fresh'];
+    const lbl2Width = ctx.measureText(label2).width + padding * 2;
+    ctx.fillStyle = `rgba(${rnColor.r}, ${rnColor.g}, ${rnColor.b}, 0.9)`;
+    ctx.fillRect(x1, y1 - lineHeight - 2, lbl2Width, lineHeight);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(label2, x1 + padding, y1 - padding);
+}
+
+// ============================================================
+// Update Results UI Panel
+// ============================================================
+function updateResultsUI(r) {
+    const isFish = r.is_fish_detected;
+
+    // MobileNetV3
+    const mnPredEl = document.getElementById('live-mn-prediction');
+    if (isFish) {
+        mnPredEl.textContent = r.mobilenet.prediction;
+        mnPredEl.className = 'live-prediction live-pred-' +
+            r.mobilenet.prediction.toLowerCase().replace(/\s+/g, '-');
+    } else {
+        mnPredEl.textContent = 'Tidak Terdeteksi';
+        mnPredEl.className = 'live-prediction text-muted';
+    }
+
+    document.getElementById('live-mn-confidence').textContent = r.mobilenet.confidence + '%';
+    document.getElementById('live-mn-hf').style.width = r.mobilenet.conf_hf + '%';
+    document.getElementById('live-mn-hf-val').textContent = r.mobilenet.conf_hf + '%';
+    document.getElementById('live-mn-fr').style.width = r.mobilenet.conf_fr + '%';
+    document.getElementById('live-mn-fr-val').textContent = r.mobilenet.conf_fr + '%';
+    document.getElementById('live-mn-nf').style.width = r.mobilenet.conf_nf + '%';
+    document.getElementById('live-mn-nf-val').textContent = r.mobilenet.conf_nf + '%';
+    document.getElementById('live-mn-time').textContent = r.mobilenet.inference_ms + ' ms';
+
+    // ResNet50
+    const rnPredEl = document.getElementById('live-rn-prediction');
+    if (isFish) {
+        rnPredEl.textContent = r.resnet.prediction;
+        rnPredEl.className = 'live-prediction live-pred-' +
+            r.resnet.prediction.toLowerCase().replace(/\s+/g, '-');
+    } else {
+        rnPredEl.textContent = 'Tidak Terdeteksi';
+        rnPredEl.className = 'live-prediction text-muted';
+    }
+
+    document.getElementById('live-rn-confidence').textContent = r.resnet.confidence + '%';
+    document.getElementById('live-rn-hf').style.width = r.resnet.conf_hf + '%';
+    document.getElementById('live-rn-hf-val').textContent = r.resnet.conf_hf + '%';
+    document.getElementById('live-rn-fr').style.width = r.resnet.conf_fr + '%';
+    document.getElementById('live-rn-fr-val').textContent = r.resnet.conf_fr + '%';
+    document.getElementById('live-rn-nf').style.width = r.resnet.conf_nf + '%';
+    document.getElementById('live-rn-nf-val').textContent = r.resnet.conf_nf + '%';
+    document.getElementById('live-rn-time').textContent = r.resnet.inference_ms + ' ms';
+
+    // Agreement
+    const agreeEl = document.getElementById('live-agreement');
+    if (!isFish) {
+        agreeEl.innerHTML = '<i class="bi bi-search me-1 text-muted"></i> Arahkan ke mata ikan...';
+        agreeEl.className = 'live-agreement';
+    } else if (r.models_agree) {
+        agreeEl.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i> Model sepakat: ' + r.resnet.prediction;
+        agreeEl.className = 'live-agreement agree';
+    } else {
+        agreeEl.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Hasil berbeda';
+        agreeEl.className = 'live-agreement disagree';
+    }
+
+    // Info
+    document.getElementById('live-total-time').textContent = r.total_inference_ms;
+    document.getElementById('live-ai-fps').textContent = r.inference_fps || 0;
+}
+
+// ============================================================
+// Capture & Save to History
+// ============================================================
+async function captureAndSave() {
+    if (!isCameraActive || !latestResults) {
+        alert('Kamera belum aktif atau belum ada hasil deteksi.');
+        return;
+    }
+
+    if (!latestResults.is_fish_detected) {
+        alert('Tidak ada ikan yang terdeteksi. Arahkan kamera ke mata ikan terlebih dahulu.');
+        return;
+    }
+
+    const btn = document.getElementById('btn-capture');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+
+    try {
+        // Capture current frame with bounding box
+        const compositeCanvas = document.createElement('canvas');
+        compositeCanvas.width = videoEl.videoWidth;
+        compositeCanvas.height = videoEl.videoHeight;
+        const compCtx = compositeCanvas.getContext('2d');
+
+        // Draw video frame
+        compCtx.drawImage(videoEl, 0, 0);
+        // Draw bounding box overlay
+        compCtx.drawImage(canvasOverlay, 0, 0);
+
+        // Convert to blob
+        const blob = await new Promise(resolve =>
+            compositeCanvas.toBlob(resolve, 'image/jpeg', 0.95)
+        );
+
+        // Send to server
+        const formData = new FormData();
+        formData.append('image', blob, 'capture_livecam.jpg');
+
+        const resp = await fetch('/livecam/capture/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN },
+            body: formData
+        });
+
+        const data = await resp.json();
+
+        if (data.success) {
+            // Add to captures list
+            addCaptureToList(data);
+
+            // Brief flash effect
+            const flash = document.createElement('div');
+            flash.className = 'capture-flash';
+            document.getElementById('video-container').appendChild(flash);
+            setTimeout(() => flash.remove(), 400);
+        } else {
+            alert('Gagal menyimpan: ' + (data.error || 'Unknown error'));
+        }
+
+    } catch (err) {
+        console.error('Capture error:', err);
+        alert('Error saat capture: ' + err.message);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-camera-fill me-1"></i> Capture & Simpan';
+}
+
+function addCaptureToList(data) {
+    const list = document.getElementById('captures-list');
+    const empty = list.querySelector('.captures-empty');
+    if (empty) empty.remove();
+
+    const item = document.createElement('a');
+    item.href = '/result/' + data.id + '/';
+    item.className = 'capture-item';
+    item.innerHTML = `
+        <img src="${data.image_url}" alt="Capture" class="capture-thumb">
+        <div class="capture-info">
+            <div class="capture-pred">
+                ${data.rn_prediction}
+            </div>
+            <div class="capture-time">${new Date().toLocaleTimeString('id-ID')}</div>
+        </div>
+    `;
+
+    list.insertBefore(item, list.firstChild);
+
+    // Keep max 5 captures
+    while (list.children.length > 5) {
+        list.removeChild(list.lastChild);
+    }
+}
+</script>
+{% endblock %}

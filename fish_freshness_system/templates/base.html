@@ -52,6 +52,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'livecam' %}active{% endif %}" href="{% url 'livecam' %}" id="nav-livecam">
+                            <i class="bi bi-camera-video-fill me-1"></i> Live Cam
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'history' %}" id="nav-riwayat">
                             <i class="bi bi-clock-history me-1"></i> Riwayat
                         </a>

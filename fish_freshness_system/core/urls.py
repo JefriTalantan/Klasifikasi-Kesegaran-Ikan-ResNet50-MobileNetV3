@@ -14,4 +14,12 @@ urlpatterns = [
     path('history/<int:pk>/', views.history_detail, name='history_detail'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('about/', views.about, name='about'),
+
+    # Live Camera
+    path('livecam/', views.livecam, name='livecam'),
+    path('livecam/frame/', views.livecam_frame, name='livecam_frame'),
+    path('livecam/results/', views.livecam_results, name='livecam_results'),
+    path('livecam/capture/', views.livecam_capture, name='livecam_capture'),
+    path('livecam/start/', views.livecam_start, name='livecam_start'),
+    path('livecam/stop/', views.livecam_stop, name='livecam_stop'),
 ]
