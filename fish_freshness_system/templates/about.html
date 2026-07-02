@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tentang{% endblock %}
+
+{% block content %}
+<!-- About Hero -->
+<section class="about-hero" id="about-hero">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="about-icon-wrapper mb-4">
+                    <div class="about-icon">
+                        <i class="bi bi-water"></i>
+                    </div>
+                </div>
+                <h1 class="about-title">Tentang SiKesik</h1>
+                <p class="about-subtitle">
+                    Sistem Klasifikasi Kesegaran Ikan berbasis Computer Vision
+                    untuk membantu nelayan dan pedagang ikan di Tempat Pelelangan Ikan (TPI)
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Content -->
+<section class="about-content" id="about-content">
+    <div class="container">
+        <!-- Sistem Description -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-10">
+                <div class="about-card" id="about-description">
+                    <div class="about-card-icon">
+                        <i class="bi bi-info-circle-fill"></i>
+                    </div>
+                    <h2 class="about-card-title">Apa itu SiKesik?</h2>
+                    <p>
+                        <strong>SiKesik (Sistem Klasifikasi Kesegaran Ikan)</strong> adalah aplikasi web
+                        yang memanfaatkan teknologi <em>deep learning</em> untuk mengklasifikasikan tingkat
+                        kesegaran ikan secara otomatis berdasarkan citra mata ikan. Sistem ini menggunakan
+                        dua model jaringan saraf tiruan yang telah dilatih:
+                    </p>
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <div class="model-info-card">
+                                <h5><i class="bi bi-phone-fill text-primary me-2"></i> MobileNetV3-Large</h5>
+                                <p class="mb-1">Model ringan yang dioptimasi untuk perangkat mobile dengan 5.48 juta parameter.</p>
+                                <span class="badge bg-primary">Akurasi: 73.01%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="model-info-card">
+                                <h5><i class="bi bi-layers-fill text-danger me-2"></i> ResNet50</h5>
+                                <p class="mb-1">Model deep residual network dengan 25.56 juta parameter untuk akurasi lebih tinggi.</p>
+                                <span class="badge bg-danger">Akurasi: 76.77%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-3">
+                        Kedua model dilatih menggunakan metode <strong>Transfer Learning</strong> dua fase
+                        (Phase 1: backbone frozen, Phase 2: partial unfreeze) dengan optimizer RMSprop
+                        dan learning rate scheduler Warmup Cosine Decay.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kelas Kesegaran -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-10">
+                <div class="about-card" id="about-classes">
+                    <div class="about-card-icon">
+                        <i class="bi bi-palette-fill"></i>
+                    </div>
+                    <h2 class="about-card-title">Kelas Kesegaran Ikan</h2>
+                    <p>Sistem mengklasifikasikan ikan ke dalam tiga tingkat kesegaran berdasarkan kondisi visual mata ikan:</p>
+
+                    <div class="freshness-classes mt-4">
+                        <div class="freshness-item freshness-hf" id="about-hf">
+                            <div class="freshness-badge">🟢</div>
+                            <div class="freshness-info">
+                                <h4>Highly Fresh</h4>
+                                <p>
+                                    Ikan dalam kondisi sangat segar. Mata ikan tampak <strong>jernih, cerah, dan menonjol (cembung)</strong>.
+                                    Kornea mata transparan dan pupil tampak hitam pekat. Kualitas terbaik untuk dikonsumsi langsung.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="freshness-item freshness-fr" id="about-fr">
+                            <div class="freshness-badge">🟡</div>
+                            <div class="freshness-info">
+                                <h4>Fresh</h4>
+                                <p>
+                                    Ikan masih dalam kondisi segar. Mata ikan mulai <strong>sedikit berubah warna</strong> namun
+                                    masih relatif jernih. Pupil masih terlihat jelas. Masih layak dikonsumsi dengan kualitas baik.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="freshness-item freshness-nf" id="about-nf">
+                            <div class="freshness-badge">🔴</div>
+                            <div class="freshness-info">
+                                <h4>Not Fresh</h4>
+                                <p>
+                                    Ikan tidak lagi segar. Mata ikan tampak <strong>keruh, pudar, dan cenderung cekung</strong>.
+                                    Kornea berubah warna menjadi keabu-abuan atau kekuningan. Tidak disarankan untuk dikonsumsi.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset FFE -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-10">
+                <div class="about-card" id="about-dataset">
+                    <div class="about-card-icon">
+                        <i class="bi bi-database-fill"></i>
+                    </div>
+                    <h2 class="about-card-title">Dataset FFE</h2>
+                    <p>
+                        Model dilatih menggunakan dataset <strong>Freshness of the Fish Eyes (FFE)</strong>
+                        yang dikembangkan oleh Prasetyo et al. (2022) dan dipublikasikan di
+                        <em>Information Processing in Agriculture</em>.
+                    </p>
+                    <div class="dataset-stats mt-3">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="dataset-stat-item">
+                                    <div class="dataset-stat-value">3.813</div>
+                                    <div class="dataset-stat-label">Total Gambar</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="dataset-stat-item">
+                                    <div class="dataset-stat-value">8</div>
+                                    <div class="dataset-stat-label">Spesies Ikan</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="dataset-stat-item">
+                                    <div class="dataset-stat-value">3</div>
+                                    <div class="dataset-stat-label">Kelas Kesegaran</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spesies Ikan -->
+                    <h5 class="mt-4 mb-3"><i class="bi bi-list-check me-2"></i>8 Spesies Ikan dalam Dataset</h5>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">1</span>
+                                <div>
+                                    <strong>Chanos Chanos</strong>
+                                    <span class="species-common">Ikan Bandeng</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">2</span>
+                                <div>
+                                    <strong>Eleutheronema Tetradactylum</strong>
+                                    <span class="species-common">Ikan Senangin / Kuro</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">3</span>
+                                <div>
+                                    <strong>Johnius Trachycephalus</strong>
+                                    <span class="species-common">Ikan Gulamah</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">4</span>
+                                <div>
+                                    <strong>Nibea Albiflora</strong>
+                                    <span class="species-common">Ikan Tiga Waja Putih</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">5</span>
+                                <div>
+                                    <strong>Oreochromis Mossambicus</strong>
+                                    <span class="species-common">Ikan Mujair</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">6</span>
+                                <div>
+                                    <strong>Oreochromis Niloticus</strong>
+                                    <span class="species-common">Ikan Nila</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">7</span>
+                                <div>
+                                    <strong>Rastrelliger Faughni</strong>
+                                    <span class="species-common">Ikan Kembung</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="species-item">
+                                <span class="species-number">8</span>
+                                <div>
+                                    <strong>Upeneus Moluccensis</strong>
+                                    <span class="species-common">Ikan Kuniran</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3">
+                        Pembagian data: <strong>60% training / 20% validasi / 20% testing</strong> (stratified split sesuai jurnal).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referensi -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-10">
+                <div class="about-card" id="about-references">
+                    <div class="about-card-icon">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+                    <h2 class="about-card-title">Referensi</h2>
+                    <ol class="reference-list">
+                        <li>
+                            Prasetyo, E., Purbaningtyas, R., Adityo, R.D., Suciati, N., & Fatichah, C. (2022).
+                            Combining MobileNetV1 and Depthwise Separable Convolution Bottleneck with Expansion
+                            for Classifying the Freshness of Fish Eyes.
+                            <em>Information Processing in Agriculture</em>.
+                            <a href="https://doi.org/10.1016/j.inpa.2022.01.002" target="_blank" rel="noopener">
+                                DOI: 10.1016/j.inpa.2022.01.002
+                            </a>
+                        </li>
+                        <li>
+                            Hanifa, M.F., et al. (2023). Fishku Apps: Fishes Freshness Detection Using CNN
+                            With MobilenetV2. <em>IJCCS</em>, 17(1), 67–78.
+                        </li>
+                        <li>
+                            Howard, A.G., et al. (2019). Searching for MobileNetV3. <em>IEEE/CVF ICCV</em>.
+                        </li>
+                        <li>
+                            He, K., et al. (2016). Deep Residual Learning for Image Recognition. <em>IEEE CVPR</em>.
+                        </li>
+                        <li>
+                            Dataset FFE: Prasetyo, E.; Adityo, R.D.; Suciati, N.; Fatichah, C. (2022).
+                            The Freshness of the Fish Eyes Dataset. Mendeley Data, V1.
+                            <a href="https://doi.org/10.17632/xzyx7pbr3w.1" target="_blank" rel="noopener">
+                                DOI: 10.17632/xzyx7pbr3w.1
+                            </a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

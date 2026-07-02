@@ -1,0 +1,56 @@
+# ============================================================
+# SiKesik — .gitignore
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# Media uploads (user-uploaded files)
+media/uploads/
+
+# Model weights (too large for Git)
+models/*.pth
+
+# Static files (collected)
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset (too large for Git)
+Dataset_Model/DatasetFish/
+Dataset_Model/DatasetFish.zip
+
+# Document
+PRD.md
+prd.md
+[Pp][Rr][Dd].[Mm][Dd]

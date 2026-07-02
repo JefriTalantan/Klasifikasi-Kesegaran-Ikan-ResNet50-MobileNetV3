@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" id="hero">
+    <div class="hero-bg-overlay"></div>
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="hero-content">
+                    <div class="hero-icon-wrapper mb-4">
+                        <div class="hero-icon">
+                            <i class="bi bi-camera-fill"></i>
+                        </div>
+                    </div>
+                    <h1 class="hero-title">
+                        Cek Kesegaran Ikan<br>
+                        <span class="hero-highlight">dengan AI</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Upload foto mata ikan, dapatkan hasil klasifikasi instan
+                        dari dua model deep learning — <strong>MobileNetV3</strong> dan <strong>ResNet50</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upload Section -->
+<section class="upload-section" id="upload-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="upload-card" id="upload-card">
+                    <form method="POST" action="{% url 'classify' %}" enctype="multipart/form-data" id="classify-form">
+                        {% csrf_token %}
+
+                        <!-- Drop Zone -->
+                        <div class="drop-zone" id="drop-zone">
+                            <div class="drop-zone-content" id="drop-zone-content">
+                                <div class="drop-zone-icon">
+                                    <i class="bi bi-cloud-arrow-up-fill"></i>
+                                </div>
+                                <h3 class="drop-zone-title">Drag & drop foto ikan di sini</h3>
+                                <p class="drop-zone-subtitle">atau klik untuk memilih file</p>
+                                <div class="drop-zone-info">
+                                    <span class="badge bg-light text-dark me-2">
+                                        <i class="bi bi-file-image me-1"></i> JPG / PNG
+                                    </span>
+                                    <span class="badge bg-light text-dark">
+                                        <i class="bi bi-hdd me-1"></i> Max 10 MB
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Preview (hidden initially) -->
+                            <div class="drop-zone-preview d-none" id="drop-zone-preview">
+                                <img id="preview-image" src="" alt="Preview foto ikan" class="preview-img">
+                                <div class="preview-info" id="preview-info">
+                                    <i class="bi bi-check-circle-fill text-success me-1"></i>
+                                    <span id="preview-filename">filename.jpg</span>
+                                    <span class="text-muted ms-2" id="preview-size">2.1 MB</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger preview-remove" id="preview-remove">
+                                    <i class="bi bi-x-lg"></i> Ganti Foto
+                                </button>
+                            </div>
+
+                            <input type="file" name="image" id="file-input" accept=".jpg,.jpeg,.png"
+                                   class="drop-zone-input" required>
+                        </div>
+
+                        <!-- Classify Button -->
+                        <button type="submit" class="btn btn-classify w-100 mt-4" id="btn-classify" disabled>
+                            <span class="btn-classify-text">
+                                <i class="bi bi-search me-2"></i> Klasifikasi Sekarang
+                            </span>
+                            <span class="btn-classify-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                Memproses...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Classes Info Section -->
+<section class="classes-section" id="classes-section">
+    <div class="container">
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-6 text-center">
+                <h2 class="section-title">Kelas Kesegaran Ikan</h2>
+                <p class="section-subtitle">Sistem mengklasifikasikan ikan ke dalam tiga tingkat kesegaran</p>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="class-card class-highly-fresh" id="class-highly-fresh">
+                    <div class="class-icon">🟢</div>
+                    <h3 class="class-name">Highly Fresh</h3>
+                    <p class="class-desc">Ikan sangat segar dengan mata jernih, cerah, dan cembung. Kualitas terbaik untuk konsumsi langsung.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="class-card class-fresh" id="class-fresh">
+                    <div class="class-icon">🟡</div>
+                    <h3 class="class-name">Fresh</h3>
+                    <p class="class-desc">Ikan masih segar dengan mata sedikit berubah. Masih layak konsumsi dengan kualitas baik.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="class-card class-not-fresh" id="class-not-fresh">
+                    <div class="class-icon">🔴</div>
+                    <h3 class="class-name">Not Fresh</h3>
+                    <p class="class-desc">Ikan tidak segar dengan mata keruh dan cekung. Tidak disarankan untuk dikonsumsi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="howto-section" id="howto-section">
+    <div class="container">
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-6 text-center">
+                <h2 class="section-title">Cara Kerja</h2>
+                <p class="section-subtitle">Hanya 3 langkah mudah untuk mengetahui kesegaran ikan</p>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="step-card" id="step-1">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="bi bi-camera-fill"></i></div>
+                    <h4 class="step-title">Upload Foto</h4>
+                    <p class="step-desc">Foto mata ikan yang ingin dianalisis. Gunakan format JPG atau PNG.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card" id="step-2">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="bi bi-cpu-fill"></i></div>
+                    <h4 class="step-title">AI Memproses</h4>
+                    <p class="step-desc">Dua model deep learning (MobileNetV3 & ResNet50) menganalisis gambar secara otomatis.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card" id="step-3">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+                    <h4 class="step-title">Lihat Hasil</h4>
+                    <p class="step-desc">Hasil klasifikasi dari kedua model ditampilkan side-by-side beserta confidence score.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

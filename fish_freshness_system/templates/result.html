@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hasil Klasifikasi{% endblock %}
+
+{% block content %}
+<section class="result-section" id="result-section">
+    <div class="container">
+        <!-- Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10 text-center">
+                <h1 class="page-title">
+                    <i class="bi bi-clipboard-data-fill me-2"></i>
+                    Hasil Klasifikasi
+                </h1>
+                <p class="page-subtitle">Perbandingan prediksi dari dua model deep learning</p>
+            </div>
+        </div>
+
+        <!-- Uploaded Image -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="result-image-card" id="result-image-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            <img src="{{ c.image.url }}" alt="Foto ikan yang dianalisis"
+                                 class="result-thumbnail" id="result-thumbnail">
+                        </div>
+                        <div class="col-md-9">
+                            <h5 class="mb-2">
+                                <i class="bi bi-image-fill me-2 text-primary"></i>
+                                Foto yang Dianalisis
+                            </h5>
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                Diupload: {{ c.uploaded_at|date:"d F Y, H:i" }} WIT
+                            </p>
+
+                            {% if c.models_agree %}
+                            <div class="agreement-badge agree mt-2" id="agreement-badge">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Kedua model sepakat:
+                                <strong>
+                                    {{ badge_icons|dictsort:"0"|first }}
+                                    {% if c.mn_prediction == 'Highly Fresh' %}🟢{% elif c.mn_prediction == 'Fresh' %}🟡{% else %}🔴{% endif %}
+                                    {{ c.mn_prediction }}
+                                </strong>
+                            </div>
+                            {% else %}
+                            <div class="agreement-badge disagree mt-2" id="agreement-badge">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                Hasil berbeda antar model
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side-by-Side Results -->
+        <div class="row justify-content-center g-4 mb-4">
+            <!-- MobileNetV3 -->
+            <div class="col-lg-5">
+                <div class="model-card" id="model-card-mobilenet">
+                    <div class="model-card-header">
+                        <div class="model-icon">
+                            <i class="bi bi-phone-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="model-name">MobileNetV3-Large</h3>
+                            <span class="model-params">5.48M parameters</span>
+                        </div>
+                    </div>
+
+                    <div class="model-card-body">
+                        <!-- Prediction Badge -->
+                        <div class="prediction-badge" style="background: {{ badge_colors|dictsort:"0" }}{% if c.mn_prediction == 'Highly Fresh' %}{{ badge_colors.Highly_Fresh }}{% endif %};" id="mn-prediction">
+                            <span class="prediction-icon">
+                                {% if c.mn_prediction == 'Highly Fresh' %}🟢{% elif c.mn_prediction == 'Fresh' %}🟡{% else %}🔴{% endif %}
+                            </span>
+                            <span class="prediction-class
+                                {% if c.mn_prediction == 'Highly Fresh' %}pred-highly-fresh
+                                {% elif c.mn_prediction == 'Fresh' %}pred-fresh
+                                {% else %}pred-not-fresh{% endif %}">
+                                {{ c.mn_prediction|upper }}
+                            </span>
+                            <span class="prediction-confidence">{{ c.mn_confidence_pct }}%</span>
+                        </div>
+
+                        <!-- Confidence Bars -->
+                        <div class="confidence-bars mt-4">
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🟢 Highly Fresh</span>
+                                    <span class="conf-bar-value">{{ c.mn_conf_hf_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-success" style="width: {{ c.mn_conf_hf_pct }}%"></div>
+                                </div>
+                            </div>
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🟡 Fresh</span>
+                                    <span class="conf-bar-value">{{ c.mn_conf_fr_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-warning" style="width: {{ c.mn_conf_fr_pct }}%"></div>
+                                </div>
+                            </div>
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🔴 Not Fresh</span>
+                                    <span class="conf-bar-value">{{ c.mn_conf_nf_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-danger" style="width: {{ c.mn_conf_nf_pct }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inference Time -->
+                        <div class="inference-time mt-3" id="mn-inference-time">
+                            <i class="bi bi-stopwatch-fill me-1"></i>
+                            Waktu inferensi: <strong>{{ c.mn_inference_ms }} ms</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ResNet50 -->
+            <div class="col-lg-5">
+                <div class="model-card model-card-resnet" id="model-card-resnet">
+                    <div class="model-card-header">
+                        <div class="model-icon resnet-icon">
+                            <i class="bi bi-layers-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="model-name">ResNet50</h3>
+                            <span class="model-params">25.56M parameters</span>
+                        </div>
+                    </div>
+
+                    <div class="model-card-body">
+                        <!-- Prediction Badge -->
+                        <div class="prediction-badge" id="rn-prediction">
+                            <span class="prediction-icon">
+                                {% if c.rn_prediction == 'Highly Fresh' %}🟢{% elif c.rn_prediction == 'Fresh' %}🟡{% else %}🔴{% endif %}
+                            </span>
+                            <span class="prediction-class
+                                {% if c.rn_prediction == 'Highly Fresh' %}pred-highly-fresh
+                                {% elif c.rn_prediction == 'Fresh' %}pred-fresh
+                                {% else %}pred-not-fresh{% endif %}">
+                                {{ c.rn_prediction|upper }}
+                            </span>
+                            <span class="prediction-confidence">{{ c.rn_confidence_pct }}%</span>
+                        </div>
+
+                        <!-- Confidence Bars -->
+                        <div class="confidence-bars mt-4">
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🟢 Highly Fresh</span>
+                                    <span class="conf-bar-value">{{ c.rn_conf_hf_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-success" style="width: {{ c.rn_conf_hf_pct }}%"></div>
+                                </div>
+                            </div>
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🟡 Fresh</span>
+                                    <span class="conf-bar-value">{{ c.rn_conf_fr_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-warning" style="width: {{ c.rn_conf_fr_pct }}%"></div>
+                                </div>
+                            </div>
+                            <div class="conf-bar-item">
+                                <div class="conf-bar-label">
+                                    <span>🔴 Not Fresh</span>
+                                    <span class="conf-bar-value">{{ c.rn_conf_nf_pct }}%</span>
+                                </div>
+                                <div class="progress conf-progress">
+                                    <div class="progress-bar bg-danger" style="width: {{ c.rn_conf_nf_pct }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inference Time -->
+                        <div class="inference-time mt-3" id="rn-inference-time">
+                            <i class="bi bi-stopwatch-fill me-1"></i>
+                            Waktu inferensi: <strong>{{ c.rn_inference_ms }} ms</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="result-actions text-center" id="result-actions">
+                    {% if not c.saved_to_history %}
+                    <a href="{% url 'save_to_history' c.pk %}" class="btn btn-save me-3" id="btn-save">
+                        <i class="bi bi-bookmark-plus-fill me-2"></i> Simpan ke Riwayat
+                    </a>
+                    {% else %}
+                    <button class="btn btn-save me-3 disabled" id="btn-saved" disabled>
+                        <i class="bi bi-bookmark-check-fill me-2"></i> Sudah Disimpan
+                    </button>
+                    {% endif %}
+                    <a href="{% url 'index' %}" class="btn btn-reclassify" id="btn-reclassify">
+                        <i class="bi bi-arrow-repeat me-2"></i> Klasifikasi Foto Lain
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

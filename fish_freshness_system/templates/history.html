@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Riwayat Klasifikasi{% endblock %}
+
+{% block content %}
+<section class="history-section" id="history-section">
+    <div class="container">
+        <!-- Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <h1 class="page-title">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Riwayat Klasifikasi
+                </h1>
+                <p class="page-subtitle">Semua hasil klasifikasi yang telah disimpan</p>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="filter-card" id="filter-card">
+                    <form method="GET" action="{% url 'history' %}" class="row g-3 align-items-end" id="filter-form">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-funnel-fill me-1"></i> Filter Kelas
+                            </label>
+                            <select name="filter" class="form-select" id="filter-class" onchange="this.form.submit()">
+                                <option value="all" {% if filter_class == 'all' %}selected{% endif %}>Semua Kelas</option>
+                                <option value="highly_fresh" {% if filter_class == 'highly_fresh' %}selected{% endif %}>🟢 Highly Fresh</option>
+                                <option value="fresh" {% if filter_class == 'fresh' %}selected{% endif %}>🟡 Fresh</option>
+                                <option value="not_fresh" {% if filter_class == 'not_fresh' %}selected{% endif %}>🔴 Not Fresh</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-people-fill me-1"></i> Kesepakatan Model
+                            </label>
+                            <select name="agreement" class="form-select" id="filter-agreement" onchange="this.form.submit()">
+                                <option value="all" {% if filter_agree == 'all' %}selected{% endif %}>Semua</option>
+                                <option value="agree" {% if filter_agree == 'agree' %}selected{% endif %}>✅ Sepakat</option>
+                                <option value="disagree" {% if filter_agree == 'disagree' %}selected{% endif %}>⚠️ Berbeda</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-sort-down me-1"></i> Urutkan
+                            </label>
+                            <select name="sort" class="form-select" id="filter-sort" onchange="this.form.submit()">
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Terbaru</option>
+                                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Terlama</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Count -->
+        <div class="row justify-content-center mb-3">
+            <div class="col-lg-10">
+                <p class="result-count" id="result-count">
+                    <i class="bi bi-list-ul me-1"></i>
+                    Menampilkan <strong>{{ total_count }}</strong> hasil klasifikasi
+                </p>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                {% if results %}
+                <div class="history-table-wrapper" id="history-table-wrapper">
+                    <div class="table-responsive">
+                        <table class="table history-table" id="history-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 80px;">Foto</th>
+                                    <th>Tanggal</th>
+                                    <th class="text-center">MobileNetV3</th>
+                                    <th class="text-center">ResNet50</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center" style="width: 60px;">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in results %}
+                                <tr class="history-row" id="history-row-{{ r.pk }}">
+                                    <td class="text-center">
+                                        <img src="{{ r.image.url }}" alt="Ikan" class="history-thumb">
+                                    </td>
+                                    <td>
+                                        <div class="history-date">{{ r.uploaded_at|date:"d M Y" }}</div>
+                                        <div class="history-time text-muted">{{ r.uploaded_at|date:"H:i" }} WIT</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="history-pred
+                                            {% if r.mn_prediction == 'Highly Fresh' %}pred-hf
+                                            {% elif r.mn_prediction == 'Fresh' %}pred-fr
+                                            {% else %}pred-nf{% endif %}">
+                                            {% if r.mn_prediction == 'Highly Fresh' %}🟢{% elif r.mn_prediction == 'Fresh' %}🟡{% else %}🔴{% endif %}
+                                            {{ r.mn_prediction }}
+                                        </span>
+                                        <div class="history-conf">{{ r.mn_confidence_pct }}%</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="history-pred
+                                            {% if r.rn_prediction == 'Highly Fresh' %}pred-hf
+                                            {% elif r.rn_prediction == 'Fresh' %}pred-fr
+                                            {% else %}pred-nf{% endif %}">
+                                            {% if r.rn_prediction == 'Highly Fresh' %}🟢{% elif r.rn_prediction == 'Fresh' %}🟡{% else %}🔴{% endif %}
+                                            {{ r.rn_prediction }}
+                                        </span>
+                                        <div class="history-conf">{{ r.rn_confidence_pct }}%</div>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if r.models_agree %}
+                                        <span class="badge bg-success-subtle text-success">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Sepakat
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning-subtle text-warning">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Berbeda
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'history_detail' r.pk %}" class="btn btn-sm btn-outline-primary" title="Lihat Detail">
+                                            <i class="bi bi-eye-fill"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h3>Belum Ada Riwayat</h3>
+                    <p class="text-muted">Simpan hasil klasifikasi dari halaman hasil untuk melihatnya di sini.</p>
+                    <a href="{% url 'index' %}" class="btn btn-classify">
+                        <i class="bi bi-camera-fill me-2"></i> Mulai Klasifikasi
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
